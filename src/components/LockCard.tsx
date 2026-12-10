@@ -1,17 +1,12 @@
-import { useState } from "react"
-
 type LockCardProps = {
-    name: string,
-    status: "Online" | "Offline",
+    name: string
+    status: "Online" | "Offline"
     battery: number
+    isLocked: boolean
+    onToggle: () => void
 }
 
-export function LockCard({name, status, battery}: LockCardProps) {
-    const [isLocked, setIsLocked] = useState(true);
-
-    function handleToggleLock() {
-        setIsLocked((currentState) => !currentState)
-    }
+export function LockCard({name, status, battery, isLocked, onToggle}: LockCardProps) {
 
     return(
         <article>
@@ -20,7 +15,7 @@ export function LockCard({name, status, battery}: LockCardProps) {
             <p>Battery: {battery}%</p>
             <p>Door: {isLocked ? "Locked" : "Unlocked"}</p>
 
-            <button onClick={handleToggleLock}>
+            <button onClick={onToggle}>
                 {isLocked ? "Unlock door" : "Lock door"}
             </button>
         </article>

@@ -1,7 +1,7 @@
 import './App.css'
 import { Header } from './components/Header';
-import { LockCard } from './components/LockCard';
 import { useState, useEffect } from 'react';
+import { LockList } from './components/LockList';
 
 
 type Lock = {
@@ -9,6 +9,7 @@ type Lock = {
   name: string;
   status: "Online" | "Offline";
   battery: number;
+  isLocked: boolean;
 }
 
 
@@ -21,30 +22,37 @@ function App() {
     name: "Main Entrance",
     status: "Online",
     battery: 87,
+    isLocked: true,
   },
   {
     id: 2,
     name: "Server Room",
     status: "Offline",
-    battery: 4
+    battery: 4,
+    isLocked: false,
   },
   {
     id: 3,
     name: "Office Door",
     status: "Offline",
-    battery: 98
+    battery: 98,
+    isLocked: true,
   },
   {
     id: 4,
     name: "Conference Room",
     status: "Online",
-    battery: 54
+    battery: 54,
+    isLocked: true,
   }
 ])
 
 const [newLockName, setNewLockName] = useState("");
 const [newLockBattery, setNewLockBattery] = useState(100);
 const [error, setError] = useState("");
+const totalLocks = locks.length
+const onlineLocks = locks.filter(lock => lock.status === "Online").length;
+const unlockedLocks = locks.filter(lock => lock.isLocked === false).length;
 
 useEffect(() => {
   console.log(`Total locks: ${locks.length}`);
@@ -70,7 +78,8 @@ function handleLock(event: React.FormEvent<HTMLFormElement>) {
     id: Date.now(),
     name: newLockName,
     status: "Online",
-    battery: newLockBattery
+    battery: newLockBattery,
+    isLocked: true,
   }
 
   setLocks((currentLocks) => [...currentLocks, newLock])
@@ -78,7 +87,14 @@ function handleLock(event: React.FormEvent<HTMLFormElement>) {
   setNewLockName("");
   setNewLockBattery(100);
 }
-  
+ 
+function handleToggleLock(lockId:number) {
+  setLocks(currentLocks =>
+    currentLocks.map(lock =>
+      lock.id === lockId ? {...lock, isLocked: !lock.isLocked} : lock
+    )
+  )
+}
 
   return (
     <div>
@@ -86,6 +102,9 @@ function handleLock(event: React.FormEvent<HTMLFormElement>) {
       <main>
         <h2>Dashboard</h2>
         <p>Welcome to your access control system</p>
+        <p>Current number of locks: {totalLocks}</p>
+        <p>Online locks: {onlineLocks}</p>
+        <p>Doors Unlocked: {unlockedLocks}</p>
 
         <form onSubmit={handleLock}>
           <h3>Add new Lock</h3>
@@ -117,14 +136,11 @@ function handleLock(event: React.FormEvent<HTMLFormElement>) {
           <button type="submit">Add Lock</button>
         </form>
 
-        {locks.map((lock) => (
-          <LockCard 
-            key={lock.id}
-            name={lock.name}
-            status={lock.status}
-            battery={lock.battery}
-          />
-        ))}
+        <LockList 
+          locks={locks}
+          onToggleLock={handleToggleLock}
+        />
+
 
       </main>
     </div>
