@@ -41,6 +41,8 @@ function App() {
     }
   ])
 
+
+
   function handleToggleLock(lockId: number) {
     setLocks(currentLocks =>
       currentLocks.map(lock =>
@@ -67,7 +69,7 @@ function App() {
 
         <Routes>
           <Route path="/" element={<Dashboard locks={locks} />} />
-          <Route path="/locks" element={<Locks />} />
+          <Route path="/locks" element={<Locks locks={locks} onToggleLock={handleToggleLock} onAddLock={handleAddLock}/>} />
           <Route path="/users" element={<Users />} />
         </Routes>
         {/* <h2>Dashboard</h2>
